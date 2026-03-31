@@ -1,0 +1,11 @@
+Flask
+opencv-python
+tensorflow
+keras
+numpy
+imutils
+mediapipe
+pygame
+pillow
+reportlab
+werkzeug

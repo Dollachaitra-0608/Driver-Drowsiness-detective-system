@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Drowsiness Detection History</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #e8e8e8;
+            color: #333;
+        }
+
+        header {
+            background-color: #f5f5f5;
+            padding: 20px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+       .logo img {
+            width: 70px;   
+            height: auto;
+            width: 50px;
+            height: 50px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            cursor: pointer;
+        }
+
+        .header-title h1 {
+            font-size: 24px;
+            font-weight: bold;
+            color: #1f4d5c;
+        }
+
+        .header-title p {
+            font-size: 13px;
+            color: #666;
+        }
+
+        nav {
+            display: flex;
+            gap: 15px;
+        }
+
+        nav button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 20px;
+            background-color: #1f4d5c;
+            color: white;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        nav button:hover {
+            background-color: #597ac0;
+            transform: translateY(-2px);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .card {
+            background-color: #d3d3d3;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .card h2 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 25px;
+            color: #1f2937;
+        }
+
+        .filter-section {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .search-box {
+            display: flex;
+            align-items: center;
+            background-color: white;
+            border: 1px solid #999;
+            border-radius: 6px;
+            padding: 8px 12px;
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .search-box input {
+            border: none;
+            outline: none;
+            width: 100%;
+            font-size: 13px;
+        }
+
+        .search-box::before {
+            content: "🔍";
+            margin-right: 8px;
+        }
+
+        .filter-dropdown {
+            background-color: white;
+            border: 1px solid #999;
+            border-radius: 6px;
+            padding: 8px 12px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .date-picker {
+            background-color: white;
+            border: 1px solid #999;
+            border-radius: 6px;
+            padding: 8px 12px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .action-btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .clear-btn {
+            background-color: #666;
+            color: white;
+        }
+
+        .clear-btn:hover {
+            background-color: #444;
+        }
+
+        .download-btn {
+            background-color: #1f4d5c;
+            color: white;
+        }
+
+        .download-btn:hover {
+            background-color: #153a45;
+        }
+
+        .table-wrapper {
+            background-color: white;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background-color: #999;
+            color: white;
+        }
+
+        th {
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            font-size: 13px;
+        }
+
+        tbody tr:hover {
+            background-color: #f9f9f9;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-state p {
+            font-size: 14px;
+        }
+
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .status-drowsy {
+            background-color: #ffebee;
+            color: #c52b2b;
+        }
+
+        .status-alert {
+            background-color: #fff3cd;
+            color: #ff9800;
+        }
+
+        .status-normal {
+            background-color: #e8f5e9;
+            color: #22a447;
+        }
+
+        @media (max-width: 768px) {
+            .filter-section {
+                flex-direction: column;
+            }
+
+            .search-box {
+                min-width: 100%;
+            }
+
+            header {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            nav {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-left">
+            <div class="logo">
+        <img src="/static/logo.png" alt="logo">
+        </div>
+            <div class="header-title">
+                <h1>Drowsiness Detection History</h1>
+                <p>Entire past detection records</p>
+            </div>
+        </div>
+        <nav>
+            <button onclick="navigateTo('home')">Home</button>
+            <button onclick="navigateTo('history')">History</button>
+            <button onclick="navigateTo('progress')">Progress</button>
+        </nav>
+    </header>
+
+    <main class="container">
+        <div class="card">
+            <h2>Detection Records</h2>
+            
+            <div class="filter-section">
+                <div class="search-box">
+                    <input type="text" placeholder="Search detection" id="searchInput">
+                </div>
+                <select class="filter-dropdown" id="statusFilter">
+                    <option value="">Filter by status</option>
+                    <option value="drowsy">Drowsy</option>
+                    <option value="alert">Alert</option>
+                    <option value="normal">Normal</option>
+                </select>
+                <select class="date-picker" id="dateFilter">
+                    <option value="">Select Date</option>
+                    <option value="today">Today</option>
+                    <option value="week">This Week</option>
+                    <option value="month">This Month</option>
+                </select>
+                <div class="button-group">
+                    <button class="action-btn clear-btn" onclick="clearFilter()">Clear Filter</button>
+                    <button class="action-btn download-btn"
+        onclick="window.location.href='/download/csv'">
+    Download
+</button>
+
+                </div>
+            </div>
+
+            <div class="table-wrapper">
+                <table id="historyTable">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Time</th>
+                            <th>Driver Status</th>
+                            <th>Alarm</th>
+                            <th>Location</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+{% if records %}
+    {% for r in records %}
+    <tr>
+        <td>{{ r[0] }}</td>
+        <td>{{ r[1] }}</td>
+        <td>{{ r[2] }}</td>
+        <td>{{ r[3] }}</td>
+        <td>--</td>
+    </tr>
+    {% endfor %}
+{% else %}
+<tr>
+<td colspan="5" style="text-align:center;">No records found</td>
+</tr>
+{% endif %}
+</tbody>
+
+                </table>
+            </div>
+        </div>
+    </main>
+
+   <script>
+const searchInput = document.getElementById("searchInput");
+const statusFilter = document.getElementById("statusFilter");
+const dateFilter = document.getElementById("dateFilter");
+const rows = document.querySelectorAll("#historyTable tbody tr");
+
+function filterTable() {
+    const search = searchInput.value.toLowerCase();
+    const status = statusFilter.value.toLowerCase();
+    const dateOption = dateFilter.value;
+
+    rows.forEach(row => {
+        const date = row.children[0].innerText;
+        const time = row.children[1].innerText;
+        const driverStatus = row.children[2].innerText.toLowerCase();
+
+        let show = true;
+
+        // Search filter
+        if (search && !(date.includes(search) || time.includes(search))) {
+            show = false;
+        }
+
+        // Status filter
+        if (status && !driverStatus.includes(status)) {
+            show = false;
+        }
+
+        // Date filter
+        if (dateOption) {
+            const today = new Date();
+            const recordDate = new Date(date);
+            const diffDays = Math.floor((today - recordDate) / (1000*60*60*24));
+
+            if (dateOption === "today" && diffDays !== 0) show = false;
+            if (dateOption === "week" && diffDays > 7) show = false;
+            if (dateOption === "month" && diffDays > 30) show = false;
+        }
+
+        row.style.display = show ? "" : "none";
+    });
+}
+
+searchInput.addEventListener("keyup", filterTable);
+statusFilter.addEventListener("change", filterTable);
+dateFilter.addEventListener("change", filterTable);
+
+function clearFilter() {
+    searchInput.value = "";
+    statusFilter.value = "";
+    dateFilter.value = "";
+
+    rows.forEach(row => row.style.display = "");
+}
+
+function navigateTo(page) {
+    if (page === "home") window.location.href = "/home";
+    else if (page === "history") window.location.href = "/history";
+    else if (page === "progress") window.location.href = "/progress";
+}
+</script>
+</body>
+</html>

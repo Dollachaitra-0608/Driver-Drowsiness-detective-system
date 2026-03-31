@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Driver Monitoring Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #e8e8e8;
+            color: #333;
+        }
+
+        header {
+            background-color: #f5f5f5;
+            padding: 20px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo img {
+            width: 70px;   
+            height: auto;
+            width: 50px;
+            height: 50px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            cursor: pointer;
+        }
+
+        .header-title h1 {
+            font-size: 24px;
+            font-weight: bold;
+            color: #1f4d5c;
+        }
+
+        .header-title p {
+            font-size: 13px;
+            color: #666;
+        }
+
+        nav {
+            display: flex;
+            gap: 15px;
+        }
+
+        nav button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 20px;
+            background-color: #1f4d5c;
+            color: white;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+         nav button:hover {
+            background-color: #597ac0;
+            transform: translateY(-2px);
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 30px auto;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        .card {
+            background-color: #d3d3d3;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .card h2 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 25px;
+            color: #1f2937;
+        }
+
+        .upload-section {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .file-input-wrapper {
+            display: flex;
+            gap: 10px;
+        }
+
+        .file-input-wrapper input[type="file"] {
+            padding: 8px;
+            background-color: white;
+            border: 1px solid #999;
+            border-radius: 6px;
+            flex: 1;
+        }
+
+        .file-input-label {
+            padding: 8px 15px;
+            background-color: white;
+            border: 1px solid #999;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            white-space: nowrap;
+        }
+
+        .upload-btn {
+            padding: 12px;
+            background-color: #1f4d5c;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .upload-btn:hover {
+            background-color: #153a45;
+        }
+
+        .image-preview {
+            width: 100%;
+            height: 160px;
+            background-color: white;
+            border: 2px dashed #999;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #999;
+            font-size: 13px;
+            text-align: center;
+            overflow: hidden;
+        }
+
+        .image-preview img {
+            width: 120px;
+            height: 120px;
+            object-fit: cover;
+            margin-top: 15px;
+        }
+
+        .detection-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .control-btn {
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+
+        .start-btn {
+            background-color: #22a447;
+            color: white;
+        }
+
+        .start-btn:hover {
+            background-color: #1a8236;
+        }
+
+        .stop-btn {
+            background-color: #c52b2b;
+            color: white;
+        }
+
+        .stop-btn:hover {
+            background-color: #a01f1f;
+        }
+
+        .status-box {
+            background-color: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 15px;
+        }
+
+        .status-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #eee;
+            font-size: 14px;
+        }
+
+        .status-item:last-child {
+            border-bottom: none;
+        }
+
+        .status-label {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .status-value {
+            color: #666;
+        }
+
+        .status-value.warning {
+            color: #ff9800;
+        }
+
+        .status-value.off {
+            color: #999;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+
+            header {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            nav {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-left">
+            <div class="logo"><img src="/static/logo.png" alt="logo"></div>
+            <div class="header-title">
+                <h1>Driver Monitoring Dashboard</h1>
+                <p>Detection and alert control panel</p>
+            </div>
+        </div>
+        <nav>
+            <button onclick="navigateTo('home')">Home</button>
+            <button onclick="navigateTo('history')">History</button>
+            <button onclick="navigateTo('progress')">Progress</button>
+        </nav>
+    </header>
+
+    <main class="container">
+        <div class="card">
+    <h2>Upload Driver Image</h2>
+    <div class="image-preview" id="imagePreview">
+        {% if uploaded_image %}
+        <img src="/{{ uploaded_image }}">
+        {% else %}
+        <span>No file chosen</span>
+        {% endif %}
+    </div>
+
+    <div style="margin-top: 30px;">
+        <h2>Detection Controls</h2>
+        <div class="detection-controls">
+            <form action="/start_detection" method="POST" enctype="multipart/form-data">
+    <input type="file" name="file" required>
+    <button class="control-btn start-btn" type="submit">
+        Start Detection
+    </button>
+</form>
+
+            <button class="control-btn stop-btn" onclick="stopAlarm()">Stop Alarm</button>
+        </div>
+    </div>
+</div>
+        <div class="card">
+            <h2>System Status</h2>
+            <div class="status-box">
+    <div style="text-align: center; margin-bottom: 20px; font-weight: 600;">
+        System Status
+    </div>
+
+    <div class="status-item">
+        <span class="status-label">Driver Status:</span>
+        <span class="status-value warning" id="driverStatus">
+            {{ result if result else "Waiting" }}
+        </span>
+    </div>
+
+    <div class="status-item">
+        <span class="status-label">Alarm Status:</span>
+        <span class="status-value off" id="alarmStatus">
+            {% if result == "Drowsy" %}
+                ON
+            {% else %}
+                OFF
+            {% endif %}
+        </span>
+    </div>
+
+    <div class="status-item">
+        <span class="status-label">Last Detection:</span>
+        <span class="status-value" id="lastDetection">
+            {{ confidence if confidence else "-" }}
+        </span>
+    </div>
+</div>
+
+<div style="margin-top: 30px; padding: 20px; background-color: white; border-radius: 8px; text-align: center; color: #999;">
+    <p style="font-size: 13px;">
+        {% if result %}
+            Detection result: {{ result }}
+        {% else %}
+            Upload an image to start detection
+        {% endif %}
+    </p>
+</div>
+
+        </div>
+    </main>
+
+   <script>
+const fileInput = document.getElementById('fileInput');
+const imagePreview = document.getElementById('imagePreview');
+
+fileInput.addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(event) {
+            imagePreview.innerHTML = `<img src="${event.target.result}" alt="preview">`;
+        };
+        reader.readAsDataURL(file);
+    }
+});
+
+function startDetection() {
+    const formData = new FormData();
+    const file = fileInput.files[0];
+
+    if (!file) {
+        alert("Please choose an image first");
+        return;
+    }
+
+    formData.append("file", file);
+
+    fetch("/start_detection", {
+        method: "POST",
+        body: formData
+    })
+    .then(res => res.text())
+    .then(html => {
+        document.open();
+        document.write(html);
+        document.close();
+    });
+}
+function stopAlarm() {
+    fetch("/stop_alarm");
+    document.getElementById("alarmStatus").textContent = "OFF";
+}
+
+function navigateTo(page) {
+    if (page === "home") {
+        window.location.href = "/home";
+    }
+    else if (page === "history") {
+        window.location.href = "/history";
+    }
+    else if (page === "progress") {
+        window.location.href = "/progress";
+    }
+}
+
+</script>
+
+</body>
+</html>
